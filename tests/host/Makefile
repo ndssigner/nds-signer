@@ -83,6 +83,10 @@ frozen:
 	@docker run --rm -v "$(TOPDIR)":/source nds-signer-builder \
 		make -s -C mpy TOPDIR=/source /source/build/frozen_py/.stamp
 
+# transactions from a malicious coordinator (tests/vectors/attacks)
+ATTACK_FLOWS = $(addprefix attack_,legacy_amount change_path distant_index key_order op_return_burn \
+                 forged_descriptor wallet_descriptor foreign_change honest_multisig)
+
 seedsigner: frozen
 	@python3 gui_imports_gen.py $(TOPDIR)/third_party/seedsigner/src > $(TOPDIR)/build/gui_imports.json
 	@$(DOCKER_MPY_ROM) gui_imports_check.py /source/build/gui_imports.json 2>&1 | grep -v "^WARNING\|^Set LANG"
@@ -99,7 +103,7 @@ seedsigner: frozen
 		&& echo "ok   DecodeQR ($$(wc -l < $(TOPDIR)/build/decode_qr.cpython.txt | tr -d ' ') payloads identical)"
 	@rm -rf $(TOPDIR)/build/glyph_snaps && mkdir -p $(TOPDIR)/build/glyph_snaps
 	@# every flow must print ok lines and no FAIL (a crash prints neither)
-	@fail=; for mode in preloaded typed seedqr passphrase settings xpub address address_foreign backup transcribe transcribe_compact explorer dice final_word sound language scan_intro tones tones_seed tones_export camera_seed scribble_mic battery donate; do \
+	@fail=; for mode in preloaded typed seedqr passphrase settings xpub address address_foreign backup transcribe transcribe_compact explorer dice final_word sound language scan_intro tones tones_seed tones_export camera_seed scribble_mic battery donate $(ATTACK_FLOWS); do \
 		out=$$($(DOCKER_MPY_ROM) -X heapsize=6M flow_check.py /source/tests/vectors $$mode \
 			--gallery=/source/build/glyph_snaps 2>/dev/null | grep -E "^(ok|FAIL)"); \
 		echo "$$out"; \

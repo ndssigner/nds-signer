@@ -77,7 +77,7 @@ Git submodules in `third_party/` (exact commits: `git submodule status`):
 
 | Dependency | Version |
 | :--- | :--- |
-| SeedSigner | commit `cfaf443` |
+| SeedSigner | 0.8.8 (`5f7bffd`) |
 | embit | v0.8.0 (`84cce66`) |
 | libsecp256k1 | v0.8.0 (`6e2c8bc`) |
 | MicroPython | v1.29.0 (`0fd6c57`) |

@@ -1,5 +1,40 @@
 # Changelog
 
+## v0.2.3-alpha (unreleased)
+
+Security update: SeedSigner 0.8.8. **v0.2.2-alpha and earlier are affected**
+by five of the six issues in
+[SeedSigner's advisories](https://github.com/SeedSigner/seedsigner/tree/5f7bffd/docs/security_advisories/0.8.8)
+(the sixth, multisig change paying someone else's script, was already fixed
+in the commit they used). Each needs a malicious or compromised coordinator,
+and the user's approval on the console.
+
+- Security: SeedSigner updated from `cfaf443` to 0.8.8 (`5f7bffd`):
+  - Change to a derivation path the wallet does not use is refused. It was
+    shown as "Address verified!". Change at a very distant address index
+    gets a warning.
+  - An input whose amount cannot be verified against its previous
+    transaction is refused: a legacy input could hide the real fee.
+  - Sats burned by OP_RETURN outputs get a warning, a line in the sum and
+    their amount on each OP_RETURN's screen; all of them are shown, not only
+    the last.
+  - A multisig descriptor is checked against the transaction's inputs when
+    scanned, so a forged one cannot verify an attacker's change. Change that
+    has not been verified says so, and skipping it asks for confirmation.
+  - Multisig change with its keys out of sorted order is refused.
+- Multisig wallets whose descriptor uses `multi()` are no longer supported,
+  as in SeedSigner: only `sortedmulti()`, what coordinators create.
+- Security: quirc updated to upstream `92ebeb5`. A crafted QR code could
+  keep the scanner searching for a very long time; version 21 codes used a
+  wrong alignment pattern position.
+- OP_RETURN data that is not plain text is shown in hexadecimal, and data
+  too long for the screen says how many bytes are missing.
+- Fixed: "High fee!" did not fit whole at the bottom of the transaction
+  overview; the fee's own row is marked instead.
+- Tests: one transaction per attack goes through the whole signing flow
+  (`tests/vectors/attacks`); all of them fail on v0.2.2-alpha.
+- SeedSigner's translations updated.
+
 ## v0.2.2-alpha
 
 Security fixes promised to reviewers. No new features. Tested on a DSi XL.

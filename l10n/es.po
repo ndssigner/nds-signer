@@ -12,6 +12,9 @@ msgstr "Firmador Bitcoin aislado"
 msgid "Based on"
 msgstr "Basado en"
 
+msgid "Burned"
+msgstr "Quemado"
+
 msgid "Change"
 msgstr "Cambio"
 
