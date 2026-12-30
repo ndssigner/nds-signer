@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.2.3-alpha (unreleased)
+## v0.2.3-alpha
 
 Security update: SeedSigner 0.8.8. **v0.2.2-alpha and earlier are affected**
 by five of the six issues in
@@ -36,6 +36,9 @@ and the user's approval on the console.
 - Tests: one transaction per attack goes through the whole signing flow
   (`tests/vectors/attacks`); all of them fail on v0.2.2-alpha.
 - SeedSigner's translations updated.
+- Tested on a DSi XL: four of the test transactions, the forged descriptor,
+  both cameras, and a Signet transaction signed from Sparrow. The attacks
+  `legacy_amount`, `key_order` and `distant_index` ran only on the simulator.
 
 ## v0.2.2-alpha
 
