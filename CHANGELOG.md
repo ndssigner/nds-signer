@@ -31,6 +31,8 @@ and the user's approval on the console.
   too long for the screen says how many bytes are missing.
 - Fixed: "High fee!" did not fit whole at the bottom of the transaction
   overview; the fee's own row is marked instead.
+- Fixed: every scan after the first since power-on showed a black screen for
+  about 4 s before the camera's image appeared, through the whole countdown.
 - Tests: one transaction per attack goes through the whole signing flow
   (`tests/vectors/attacks`); all of them fail on v0.2.2-alpha.
 - SeedSigner's translations updated.

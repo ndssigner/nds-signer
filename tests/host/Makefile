@@ -25,15 +25,19 @@ DOCKER_MPY_ROM = docker run --rm -v "$(TOPDIR)":/source -w /source/tests/host \
              -e MICROPYPATH=$(MPY_ROM_PATH) nds-signer-builder /source/build/mpy-unix/micropython
 
 .PHONY: all clean re-compat seedsigner qrdecode unicode frozen quirc crawl
-all: test_qr_type test_mic_health
+all: test_qr_type test_mic_health test_aptina
 	./test_qr_type
 	./test_mic_health
+	./test_aptina
 
 test_qr_type: test_qr_type.c ../../arm9/src/qr_type.c ../../arm9/include/qr_type.h
 	$(CC) $(CFLAGS) -o $@ test_qr_type.c ../../arm9/src/qr_type.c
 
 test_mic_health: test_mic_health.c ../../arm9/src/mic_health.c ../../arm9/include/mic_health.h
 	$(CC) $(CFLAGS) -o $@ test_mic_health.c ../../arm9/src/mic_health.c -lm
+
+test_aptina: test_aptina.c ../../arm7/src/aptina.c ../../arm7/include/aptina.h $(wildcard stubs_aptina/*.h)
+	$(CC) $(CFLAGS) -Istubs_aptina -I../../arm7/include -I../../shared/include -o $@ test_aptina.c ../../arm7/src/aptina.c
 
 # quirc: the ROM's build (QUIRC_FIXED_POINT_GRID, QUIRC_LAZY_JIGGLE) must
 # decode every frame the unmodified quirc decodes, on seeded synthetic frames
@@ -127,4 +131,4 @@ qrdecode: ../../build/qrdecode
 	$(CC) -O2 -I../../lib/quirc -o $@ qrdecode.c ../../lib/quirc/*.c -lm
 
 clean:
-	rm -rf test_qr_type test_qr_type.dSYM test_mic_health test_mic_health.dSYM
+	rm -rf test_qr_type test_qr_type.dSYM test_mic_health test_mic_health.dSYM test_aptina test_aptina.dSYM

@@ -192,6 +192,12 @@ bool aptDeactivate(u8 device)
 bool aptSetMode(CaptureMode mode)
 {
 	s_ok = true;
+	/* A sensor that is already capturing (it remembers that through standby)
+	 * does not take the command: it stays pending, and waiting for it froze
+	 * every scan after the first for 2 s, twice. */
+	const u16 state = mode == CAPTURE_MODE_CAPTURE ? 7 : 3;
+	if ((aptReadMcu(s_currentDevice, 0xA104) & 0xFF) == state) // SEQ_STATE
+		return s_ok;
 	aptWriteMcu(s_currentDevice, 0xA103, mode);
 	aptWaitMcuClr(s_currentDevice, 0xA103, 0xFFFF);
 	return s_ok;
