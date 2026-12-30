@@ -4,7 +4,7 @@
 
 Security update: SeedSigner 0.8.8. **v0.2.2-alpha and earlier are affected**
 by five of the six issues in
-[SeedSigner's advisories](https://github.com/SeedSigner/seedsigner/tree/5f7bffd/docs/security_advisories/0.8.8)
+[SeedSigner's advisories](https://github.com/SeedSigner/seedsigner/tree/dev/docs/security_advisories/0.8.8)
 (the sixth, multisig change paying someone else's script, was already fixed
 in the commit they used). Each needs a malicious or compromised coordinator,
 and the user's approval on the console.
