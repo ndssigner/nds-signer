@@ -26,10 +26,8 @@ UBSan, so an integer overflow in the fixed-point code fails the check.
 ## Fixes found by fuzzing (`tests/fuzz`)
 
 Applied whatever the options; behaviour is otherwise upstream's.
+(A third, a `memcpy` from NULL on the first resize, is now fixed upstream.)
 
-- `quirc_resize()`: on the first resize `q->image` is NULL and was passed
-  to `memcpy` with a length of 0 (undefined behaviour, harmless in
-  practice). The copy is now skipped when there is nothing to copy.
 - `fitness_all()`: the version table entry was addressed before the
   version was range-checked, so a grid measured smaller than 21 cells
   formed `&quirc_version_db[-1]` (undefined behaviour; it was not read).

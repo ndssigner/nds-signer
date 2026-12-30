@@ -8,7 +8,7 @@ para la Nintendo DSi, que ejecuta el propio código de
 
 *[Read in English](../../README.md)*
 
-> ⚠️ **Versión alfa (v0.2.2-alpha).** Nadie la ha auditado. Pruébala en
+> ⚠️ **Versión alfa (v0.2.3-alpha).** Nadie la ha auditado. Pruébala en
 > testnet/signet o con cantidades que puedas permitirte perder.
 
 Una Nintendo DSi ya tiene lo que necesita un SeedSigner: cámara, dos
@@ -200,10 +200,12 @@ En resumen:
 
 - **Versión alfa:** nadie ajeno al proyecto la ha auditado.
 - **Probado en la consola:** carteras de una firma Native Segwit (`bc1q…`)
-  con Sparrow, en Signet. Taproot y multifirma vienen con el código de
-  SeedSigner, pero aún no se han probado en una DSi.
+  con Sparrow, en Signet. La multifirma, solo con una transacción de
+  prueba nuestra, aún no con una aplicación de cartera. Taproot viene con
+  el código de SeedSigner, pero aún no se ha probado en una DSi.
 - **Escanear pantallas muy brillantes es lento:** baja el brillo de la
-  pantalla.
+  pantalla y, si un QR animado se resiste, elige en la cartera una densidad
+  de QR más baja.
 - **Familia 3DS:** sin probar.
 - **Los tonos de teléfono son experimentales:** el formato ur-tones es un
   borrador y aún puede cambiar. En una habitación con ruido, o con el

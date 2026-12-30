@@ -906,6 +906,108 @@ def run_language_flow():
     Controller.get_instance().start(initial_destination=Destination(MainMenuView))
 
 
+# Transactions a malicious coordinator could build (tools/make_attack_psbts.py)
+# and what the user must meet: (texts the top screen must show, the button
+# tapped then). None for the button ends the flow.
+ATTACK_REVIEW = [((), "Review details")]
+ATTACK_DESCRIPTOR = ATTACK_REVIEW + [
+    ((), "Review recipients"),
+    (("Unverified Change", "Address not verified"), "Verify multisig change"),
+    ((), "Scan descriptor"),
+]
+ATTACKS = {
+    "legacy_amount": [(("Suspicious Transaction", "Likely an Attack!"), "Discard transaction")],
+    "change_path": [(("Suspicious Transaction", "Unsafe Derivation Path", "m/84'/1'/0'/7/1/0"),
+                     "Discard transaction")],
+    "distant_index": ATTACK_REVIEW + [
+        (("Distant Address",), "Continue"), ((), "Review recipients"),
+        (("Distant index #20000", "Address verified!"), None)],
+    "key_order": [(("Transaction Problem", "not properly sorted"), "Discard transaction")],
+    "op_return_burn": [
+        (("Self-transfers", "OP_RETURN (!)"), "Review details"), (("10,000 sats", "burns these sats"), "Continue"),
+        (("High Fee!",), "Continue"),
+        (("Burned", "10,000"), "Review recipients"), (("Your Change",), "Next"),
+        (("Self-Transfer",), "Next"),
+        (("OP_RETURN (#1)", "first note", "burns 4,000 sats"), "Next"),
+        (("OP_RETURN (#2)", "raw hex data", "808182", "bytes not shown", "burns 6,000 sats"), None)],
+    # the forged descriptor derives the attacker's output, but not the inputs
+    "forged_descriptor": ATTACK_DESCRIPTOR + [
+        (("Wrong Descriptor", "Descriptor Mismatch"), "Discard transaction")],
+    # the wallet's real descriptor gives the attacker's output away
+    "wallet_descriptor": ATTACK_DESCRIPTOR + [
+        (("Address Verification Failed",), "Discard transaction")],
+    "foreign_change": ATTACK_REVIEW + [
+        ((), "Review recipients"), (("Unverified Change",), "Skip verification"),
+        (("Caution", "unless you scan your descriptor"), None)],
+    # not an attack: the same wallet, honest change and its real descriptor
+    "honest_multisig": ATTACK_REVIEW + [
+        (("High Fee!",), "Continue"), ((), "Review recipients"), ((), "Next"),
+        (("Your Change", "Address not verified"), "Verify multisig change"), ((), "Scan descriptor"),
+        ((), "Return to transaction"), (("Your Change", "Address verified!"), "Next"),
+        ((), "Approve transaction")],
+}
+
+
+def run_attack_flow(name):
+    """Home -> Scan an attack transaction -> the signer: every screen of
+    ATTACKS[name] must show its texts, whole, and a discarded transaction
+    must lead back Home with nothing left to sign (an honest one, to its QR)."""
+    from seedsigner.models.seed import Seed
+    from seedsigner.models.settings import Settings, SettingsConstants
+    from seedsigner.views.view import Destination, MainMenuView
+
+    def attack(file_name):
+        with open(VECTORS + "/attacks/" + file_name + ".txt") as f:
+            return f.read().strip()
+
+    controller = Controller.get_instance()
+    Settings.get_instance().set_value(SettingsConstants.SETTING__NETWORK, SettingsConstants.REGTEST)
+    controller.storage.set_pending_seed(Seed(attack("mnemonic").split()))
+    controller.storage.finalize_pending_seed()
+    problems = []
+
+    def check_step(number, texts, button):
+        ops = [op for op in nds._dl[0] if op[0] == "text"]
+        shown = " ".join(op[3] for op in ops)
+        problems.extend("step %d: no %r in %r" % (number, t, shown) for t in texts if t not in shown)
+        problems.extend("step %d: %r is cut off" % (number, op[3]) for op in ops
+                        if op[2] + nds.gfx_font_metrics(op[4])[1] > 192)
+        if button is not None and button not in nds.sim_text(1):
+            problems.append("step %d: no button %r under %r" % (number, button, shown))
+        if problems:  # the next taps would make no sense
+            nds._events[:] = [("call", stop)]
+
+    def check_end():
+        if name.startswith("honest"):
+            if not nds.qr_shown:
+                problems.append("no signed transaction")
+        elif "Scan" not in nds.sim_text(1) or controller.psbt is not None:
+            problems.append("the transaction was not discarded")
+
+    descriptor = name.endswith("_descriptor")
+    steps = ATTACKS[name]
+    events = [("tap_label", "Scan"), ("key", 0),
+              ("camera", attack("foreign_change" if descriptor else name).encode()),
+              ("wait", 10), ("tap_label", "0fb882ff"), ("key", 0)]
+    for number, (texts, button) in enumerate(steps):
+        events += [("wait", 5), ("call", dump),
+                   ("call", lambda args=(number, texts, button): check_step(*args))]
+        if button is None:
+            break
+        events += [("tap_label", button), ("key", 0)]
+        if button == "Scan descriptor":
+            events += [("camera", attack(name if descriptor else "wallet_descriptor").encode()),
+                       ("wait", 10)]
+    else:
+        events += [("wait", 5), ("call", dump), ("call", check_end)]
+    events.append(("call", stop))
+    nds.sim_script(events)
+    controller.start(initial_destination=Destination(MainMenuView))
+    RESULT[name] = not problems
+    print("FAIL" if problems else "ok  ", "attack flow (%s): %s" % (
+        name, "; ".join(problems) if problems else "%d screens as expected" % len(steps)))
+
+
 def run_flow(prefix, taps):
     from seedsigner.models.seed import Seed
     from seedsigner.views.view import Destination, MainMenuView
@@ -940,6 +1042,8 @@ if MODE not in ("scan_intro", "tones", "tones_seed"):  # the flows below scan st
     Settings.get_instance().set_value(SETTING__NDS_SCAN_INTRO, SettingsConstants.OPTION__DISABLED)
 if MODE == "typed":
     run_typed_seed_flow("psbt_base64_singlesig")
+elif MODE.startswith("attack_"):
+    run_attack_flow(MODE[7:])
 elif MODE == "seedqr":
     run_seedqr_flow()
 elif MODE == "tones":

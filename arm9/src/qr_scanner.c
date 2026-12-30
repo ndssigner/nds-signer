@@ -133,9 +133,9 @@ bool scannerStart(bool inner)
 	s_stats.startMs = uiMillis();
 	s_quickFails = 0;
 	s_refineWait = 0;
-	s_lastFrameMs = uiMillis();
 	s_dmaBuffer = 0;
 	cameraTransferStart(s_capture[s_dmaBuffer], CAPTURE_MODE_CAPTURE);
+	s_lastFrameMs = uiMillis();  /* after the mode command, which can take a while */
 	s_streaming = true;
 	return true;
 }

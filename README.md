@@ -7,7 +7,7 @@
 
 *[Leer en español](docs/es/LEEME.md)*
 
-> ⚠️ **Alpha software (v0.2.2-alpha).** It has not been audited. Try it on
+> ⚠️ **Alpha software (v0.2.3-alpha).** It has not been audited. Try it on
 > testnet/signet or with amounts you can afford to lose. Read the
 > [disclaimer](#disclaimer).
 
@@ -185,10 +185,12 @@ In short:
 
 - **Alpha:** not audited by anyone outside the project.
 - **Tested on real hardware:** single-signature native segwit wallets
-  (`bc1q…`) with Sparrow, on Signet. Taproot and multisig come with
-  SeedSigner's code but have not been tried on a DSi yet.
-- **Scanning bright screens is slow:** lower the screen's brightness
-  ([help wanted](docs/help-wanted.md)).
+  (`bc1q…`) with Sparrow, on Signet. Multisig only with a test
+  transaction of our own, not yet with a wallet application. Taproot
+  comes with SeedSigner's code but has not been tried on a DSi yet.
+- **Scanning bright screens is slow:** lower the screen's brightness, and
+  if an animated QR code still does not scan, choose a lower QR density in
+  the wallet ([help wanted](docs/help-wanted.md)).
 - **3DS family:** untested.
 - **Telephone tones are experimental:** the ur-tones format is a draft and
   may still change. In a noisy room, or with the DSi's small speaker far
